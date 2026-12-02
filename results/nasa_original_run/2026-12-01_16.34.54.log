@@ -1,0 +1,44 @@
+2026-12-01 16:34:54,322 INFO 5 channels found for processing.
+2026-12-01 16:34:54,323 INFO Stream # 1: T-13
+2026-12-01 16:35:11,686 INFO normalized prediction error: 0.02
+2026-12-01 16:35:11,693 INFO Channel Stats: TP: 0  FP: 0  FN: 2
+2026-12-01 16:35:11,693 INFO Total true positives: 0
+2026-12-01 16:35:11,693 INFO Total false positives: 0
+2026-12-01 16:35:11,693 INFO Total false negatives: 2
+
+2026-12-01 16:35:11,696 INFO Stream # 2: F-4
+2026-12-01 16:35:45,696 INFO normalized prediction error: 0.04
+2026-12-01 16:35:45,904 INFO Channel Stats: TP: 1  FP: 2  FN: 0
+2026-12-01 16:35:45,904 INFO Total true positives: 1
+2026-12-01 16:35:45,904 INFO Total false positives: 2
+2026-12-01 16:35:45,904 INFO Total false negatives: 2
+
+2026-12-01 16:35:45,907 INFO Stream # 3: F-5
+2026-12-01 16:36:26,181 INFO normalized prediction error: 0.02
+2026-12-01 16:36:26,331 INFO Channel Stats: TP: 1  FP: 0  FN: 0
+2026-12-01 16:36:26,331 INFO Total true positives: 2
+2026-12-01 16:36:26,331 INFO Total false positives: 2
+2026-12-01 16:36:26,332 INFO Total false negatives: 2
+
+2026-12-01 16:36:26,334 INFO Stream # 4: D-14
+2026-12-01 16:36:51,149 INFO normalized prediction error: 0.02
+2026-12-01 16:36:51,187 INFO Channel Stats: TP: 1  FP: 0  FN: 1
+2026-12-01 16:36:51,187 INFO Total true positives: 3
+2026-12-01 16:36:51,187 INFO Total false positives: 2
+2026-12-01 16:36:51,187 INFO Total false negatives: 3
+
+2026-12-01 16:36:51,189 INFO Stream # 5: T-9
+2026-12-01 16:37:00,060 INFO normalized prediction error: 0.18
+2026-12-01 16:37:00,064 INFO Channel Stats: TP: 0  FP: 0  FN: 2
+2026-12-01 16:37:00,064 INFO Total true positives: 3
+2026-12-01 16:37:00,064 INFO Total false positives: 2
+2026-12-01 16:37:00,064 INFO Total false negatives: 5
+
+2026-12-01 16:37:00,067 INFO Final Totals:
+2026-12-01 16:37:00,067 INFO -----------------
+2026-12-01 16:37:00,067 INFO True Positives: 3
+2026-12-01 16:37:00,067 INFO False Positives: 2
+2026-12-01 16:37:00,067 INFO False Negatives: 5
+
+2026-12-01 16:37:00,067 INFO Precision: 0.60
+2026-12-01 16:37:00,067 INFO Recall: 0.38

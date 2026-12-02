@@ -1,0 +1,5 @@
+system,precision,recall,F0.5,strict_F0.5_iou0.5,mean_iou,start_error,end_error,false_alarms
+NASA Telemanom (original code),0.770,0.704,0.756,0.210,0.269,130.328,482.931,17.000
+SATSENTINEL (3 seeds),0.891 ± 0.034,0.494 ± 0.033,0.766 ± 0.008,0.310 ± 0.021,0.215 ± 0.024,173.112 ± 112.251,579.095 ± 23.895,5.000 ± 2.000
+reference only - our small LSTM + default NASA thresholding (NOT the NASA baseline),0.721 ± 0.033,0.646 ± 0.038,0.704 ± 0.029,0.158 ± 0.016,0.228 ± 0.016,194.111 ± 4.501,567.556 ± 36.947,20.333 ± 3.215
+"reference only - our small LSTM + tuned NASA thresholding, no trimming",0.891 ± 0.034,0.494 ± 0.033,0.766 ± 0.008,0.210 ± 0.023,0.186 ± 0.021,162.163 ± 109.818,600.554 ± 15.307,5.000 ± 2.000

@@ -1,0 +1,16 @@
+2026-12-01 15:58:34,100 INFO 1 channels found for processing.
+2026-12-01 15:58:34,100 INFO Stream # 1: A-1
+2026-12-01 15:59:18,628 INFO normalized prediction error: 0.00
+2026-12-01 15:59:19,091 INFO Channel Stats: TP: 0  FP: 0  FN: 1
+2026-12-01 15:59:19,091 INFO Total true positives: 0
+2026-12-01 15:59:19,091 INFO Total false positives: 0
+2026-12-01 15:59:19,091 INFO Total false negatives: 1
+
+2026-12-01 15:59:19,096 INFO Final Totals:
+2026-12-01 15:59:19,096 INFO -----------------
+2026-12-01 15:59:19,096 INFO True Positives: 0
+2026-12-01 15:59:19,096 INFO False Positives: 0
+2026-12-01 15:59:19,096 INFO False Negatives: 1
+
+2026-12-01 15:59:19,096 INFO Precision: NaN
+2026-12-01 15:59:19,096 INFO Recall: NaN

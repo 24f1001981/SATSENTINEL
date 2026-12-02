@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+numpy
+pandas
+scikit-learn
+more_itertools
+# only needed with: python run_pipeline.py --retrain
+# torch

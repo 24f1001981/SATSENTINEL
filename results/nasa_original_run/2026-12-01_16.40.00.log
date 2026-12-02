@@ -1,0 +1,23 @@
+2026-12-01 16:40:00,237 INFO 2 channels found for processing.
+2026-12-01 16:40:00,237 INFO Stream # 1: M-7
+2026-12-01 16:40:22,396 INFO normalized prediction error: 0.02
+2026-12-01 16:40:22,408 INFO Channel Stats: TP: 1  FP: 0  FN: 0
+2026-12-01 16:40:22,409 INFO Total true positives: 1
+2026-12-01 16:40:22,409 INFO Total false positives: 0
+2026-12-01 16:40:22,409 INFO Total false negatives: 0
+
+2026-12-01 16:40:22,412 INFO Stream # 2: F-8
+2026-12-01 16:41:06,451 INFO normalized prediction error: 0.11
+2026-12-01 16:41:06,469 INFO Channel Stats: TP: 0  FP: 0  FN: 1
+2026-12-01 16:41:06,469 INFO Total true positives: 1
+2026-12-01 16:41:06,469 INFO Total false positives: 0
+2026-12-01 16:41:06,469 INFO Total false negatives: 1
+
+2026-12-01 16:41:06,471 INFO Final Totals:
+2026-12-01 16:41:06,471 INFO -----------------
+2026-12-01 16:41:06,471 INFO True Positives: 1
+2026-12-01 16:41:06,471 INFO False Positives: 0
+2026-12-01 16:41:06,471 INFO False Negatives: 1
+
+2026-12-01 16:41:06,471 INFO Precision: 1.00
+2026-12-01 16:41:06,471 INFO Recall: 0.50

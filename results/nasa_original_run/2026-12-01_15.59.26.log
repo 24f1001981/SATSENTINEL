@@ -1,0 +1,44 @@
+2026-12-01 15:59:26,333 INFO 5 channels found for processing.
+2026-12-01 15:59:26,334 INFO Stream # 1: E-9
+2026-12-01 16:00:15,658 INFO normalized prediction error: 0.05
+2026-12-01 16:00:16,023 INFO Channel Stats: TP: 0  FP: 0  FN: 1
+2026-12-01 16:00:16,023 INFO Total true positives: 0
+2026-12-01 16:00:16,023 INFO Total false positives: 0
+2026-12-01 16:00:16,023 INFO Total false negatives: 1
+
+2026-12-01 16:00:16,026 INFO Stream # 2: E-10
+2026-12-01 16:01:02,133 INFO normalized prediction error: 0.07
+2026-12-01 16:01:02,800 INFO Channel Stats: TP: 2  FP: 2  FN: 0
+2026-12-01 16:01:02,800 INFO Total true positives: 2
+2026-12-01 16:01:02,800 INFO Total false positives: 2
+2026-12-01 16:01:02,800 INFO Total false negatives: 1
+
+2026-12-01 16:01:02,803 INFO Stream # 3: E-11
+2026-12-01 16:01:49,839 INFO normalized prediction error: 0.09
+2026-12-01 16:01:50,849 INFO Channel Stats: TP: 2  FP: 1  FN: 0
+2026-12-01 16:01:50,850 INFO Total true positives: 4
+2026-12-01 16:01:50,850 INFO Total false positives: 3
+2026-12-01 16:01:50,850 INFO Total false negatives: 1
+
+2026-12-01 16:01:50,853 INFO Stream # 4: E-12
+2026-12-01 16:02:37,263 INFO normalized prediction error: 0.06
+2026-12-01 16:02:37,828 INFO Channel Stats: TP: 2  FP: 1  FN: 0
+2026-12-01 16:02:37,828 INFO Total true positives: 6
+2026-12-01 16:02:37,828 INFO Total false positives: 4
+2026-12-01 16:02:37,828 INFO Total false negatives: 1
+
+2026-12-01 16:02:37,831 INFO Stream # 5: E-13
+2026-12-01 16:03:23,852 INFO normalized prediction error: 0.06
+2026-12-01 16:03:24,391 INFO Channel Stats: TP: 0  FP: 1  FN: 3
+2026-12-01 16:03:24,391 INFO Total true positives: 6
+2026-12-01 16:03:24,391 INFO Total false positives: 5
+2026-12-01 16:03:24,392 INFO Total false negatives: 4
+
+2026-12-01 16:03:24,394 INFO Final Totals:
+2026-12-01 16:03:24,394 INFO -----------------
+2026-12-01 16:03:24,394 INFO True Positives: 6
+2026-12-01 16:03:24,394 INFO False Positives: 5
+2026-12-01 16:03:24,394 INFO False Negatives: 4
+
+2026-12-01 16:03:24,395 INFO Precision: 0.55
+2026-12-01 16:03:24,395 INFO Recall: 0.60

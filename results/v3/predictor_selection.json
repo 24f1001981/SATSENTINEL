@@ -1,0 +1,14 @@
+{
+ "rule": "highest mean validation F0.5 over 3 seeds; ties -> fewer validation false alarms",
+ "validation_F0.5": {
+  "lstm": 0.870195309862158,
+  "gru": 0.819621175327829,
+  "tcn": 0.8977682883432464
+ },
+ "validation_false_alarms": {
+  "lstm": 0.0,
+  "gru": 1.0,
+  "tcn": 0.0
+ },
+ "selected": "tcn"
+}

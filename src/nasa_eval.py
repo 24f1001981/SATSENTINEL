@@ -56,3 +56,25 @@ def prf_nasa(counts):
 def fbeta(p, r, beta=0.5):
     """F_beta = (1+b^2) P R / (b^2 P + R); beta=0.5 gives 1.25PR / (0.25P + R)."""
     return (1 + beta ** 2) * p * r / (beta ** 2 * p + r) if (beta ** 2 * p + r) else 0.0
+
+
+def telemanom_intervals_from_score(chan_id, score, window, **override):
+    """Same original Telemanom smoothing / dynamic thresholding / pruning, but fed a precomputed anomaly SCORE (>= 0).
+    The original code computes e = |y_hat - y_test|, so we hand it y_hat = y_test + score -> e = score exactly.
+    y_test stays the real telemetry, so the original scale guards (5% of the telemetry range) keep their meaning.
+    Used for the isolation-forest and fused scores of SATSENTINEL 3.0 (matched controls are in the same score path)."""
+    _, test = load_channel(chan_id)
+    y = test[window:, 0:1].astype(float)
+    return _run(chan_id, y, y[:, 0] + np.asarray(score[window:], dtype=float), window, override)
+
+
+def _run(chan_id, y_test, y_hat, window, override):
+    cfg = types.SimpleNamespace(l_s=window, **{**CFG, **override})
+    ch = types.SimpleNamespace(id=chan_id, y_test=y_test, y_hat=y_hat)
+    cwd = os.getcwd(); os.chdir(_TMP)
+    try:
+        e = _eo.Errors(ch, cfg, "run")
+        e.process_batches(ch)
+    finally:
+        os.chdir(cwd)
+    return [(int(a), int(b)) for a, b in e.E_seq]

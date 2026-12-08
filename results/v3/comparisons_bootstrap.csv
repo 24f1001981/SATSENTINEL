@@ -1,0 +1,113 @@
+comparison,A,B,metric,A_minus_B,ci_low,ci_high,verdict_for_A
+GRU vs LSTM predictor,E2,E1,precision,-0.08687018857240347,-0.15685555748691726,-0.01558691671953569,significantly worse
+GRU vs LSTM predictor,E2,E1,recall,0.0,-0.04313725490196069,0.042735042735042694,no clear difference
+GRU vs LSTM predictor,E2,E1,F0.5,-0.05280786668787263,-0.11039211171191192,0.0021585033953200245,no clear difference
+GRU vs LSTM predictor,E2,E1,strict_F0.5_iou0.5,-0.019624637258417177,-0.05857116057969057,0.02538575025928661,no clear difference
+GRU vs LSTM predictor,E2,E1,mean_iou,0.0002970007403633179,-0.024565103397682808,0.02764020272021172,no clear difference
+GRU vs LSTM predictor,E2,E1,start_error,-83.49559018949265,-243.9317360065886,15.284889147739754,no clear difference
+GRU vs LSTM predictor,E2,E1,end_error,20.687995835556876,-36.97945710027127,89.16179694588226,no clear difference
+GRU vs LSTM predictor,E2,E1,false_alarms,5.0,1.3249999999999993,9.333333333333334,significantly worse
+TCN vs LSTM predictor,E3,E1,precision,0.026670638175970485,-0.014104567301823598,0.07125857472823934,no clear difference
+TCN vs LSTM predictor,E3,E1,recall,0.04526748971193417,0.0041653806584361994,0.0862745098039216,significantly better
+TCN vs LSTM predictor,E3,E1,F0.5,0.03730022658478138,0.005401372413986624,0.07290499287894074,significantly better
+TCN vs LSTM predictor,E3,E1,strict_F0.5_iou0.5,-0.010023791736783472,-0.06456997963020598,0.042040048268528536,no clear difference
+TCN vs LSTM predictor,E3,E1,mean_iou,0.013969217100388898,-0.007256475851369254,0.03744782571712489,no clear difference
+TCN vs LSTM predictor,E3,E1,start_error,21.354182924517573,-142.19484303634047,185.25014576820502,no clear difference
+TCN vs LSTM predictor,E3,E1,end_error,-35.95974495926828,-136.19985427108386,56.443272875735644,no clear difference
+TCN vs LSTM predictor,E3,E1,false_alarms,-1.0,-3.3333333333333335,1.333333333333333,no clear difference
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,precision,-0.0573324963472861,-0.21272522756024878,0.10283511262659113,no clear difference
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,recall,-0.18930041152263377,-0.3219071385359951,-0.04920183982683988,significantly worse
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,F0.5,-0.16484349353459882,-0.30583798043267846,-0.03552227251739584,significantly worse
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,strict_F0.5_iou0.5,-0.16078566069647626,-0.2699898335135431,-0.05076119597783813,significantly worse
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,mean_iou,-0.10942197523821515,-0.1734089863916798,-0.045259640583510195,significantly worse
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,start_error,-42.909151282345334,-194.47222652142293,89.69061814795016,no clear difference
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,end_error,87.00002771088941,-228.84717542019513,438.1585062899099,no clear difference
+Isolation Forest alone vs TCN alone (same score path),E4,E3c,false_alarms,-0.666666666666667,-7.333333333333333,5.666666666666667,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,precision,-0.04849215272705465,-0.13392404450856338,0.02251311443824454,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,recall,0.04115226337448569,-0.025331692451945532,0.10317460317460314,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,F0.5,-0.012296683879486459,-0.08285685252468043,0.04215092304640252,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,strict_F0.5_iou0.5,-0.06964707123194386,-0.15260673794821294,0.015198373555678647,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,mean_iou,0.01252783760090928,-0.02982345113367738,0.05441582632956954,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,start_error,-182.6679712388388,-426.5410201242975,-19.433683733555046,significantly better
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,end_error,71.67488221833344,-101.57950309245835,300.71026518107044,no clear difference
+FUSION EFFECT: fused vs TCN alone (same score path),E5,E3c,false_alarms,3.666666666666667,-0.33333333333333215,8.0,no clear difference
+Fused (detection only) vs TCN system E3,E5,E3,precision,-0.12956759817283803,-0.20767969948472983,-0.05244692311969006,significantly worse
+Fused (detection only) vs TCN system E3,E5,E3,recall,-0.03703703703703698,-0.13341365461847393,0.045990376904570904,no clear difference
+Fused (detection only) vs TCN system E3,E5,E3,F0.5,-0.09908388616680786,-0.16985369888786483,-0.034999074526159864,significantly worse
+Fused (detection only) vs TCN system E3,E5,E3,strict_F0.5_iou0.5,-0.1032338499454944,-0.20177326882010047,-0.011804087835958574,significantly worse
+Fused (detection only) vs TCN system E3,E5,E3,mean_iou,-0.026813023231080285,-0.08924853521982136,0.02273563774094562,no clear difference
+Fused (detection only) vs TCN system E3,E5,E3,start_error,-90.67772887297285,-269.092894479451,18.330371574232938,no clear difference
+Fused (detection only) vs TCN system E3,E5,E3,end_error,110.36364468498516,-51.07460515365573,331.6597646189054,no clear difference
+Fused (detection only) vs TCN system E3,E5,E3,false_alarms,7.333333333333334,3.0,12.674999999999994,significantly worse
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,precision,0.0,0.0,0.0,no clear difference
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,recall,0.0,0.0,0.0,no clear difference
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,F0.5,0.0,0.0,0.0,no clear difference
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,strict_F0.5_iou0.5,0.024819266012801017,-0.016772252041288113,0.07132623120423935,no clear difference
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,mean_iou,0.007484172592814614,-0.00967387868162167,0.025822831629725578,no clear difference
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,start_error,36.758199847444686,2.29637636527881,101.50470594257361,significantly worse
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,end_error,-28.89206712433247,-94.06113955488954,13.74019906511928,no clear difference
+REFINEMENT EFFECT: with vs without boundary refinement,E6,E5,false_alarms,0.0,0.0,0.0,no clear difference
+Trimming effect on TCN system,E3,A-E3,precision,0.0,0.0,0.0,no clear difference
+Trimming effect on TCN system,E3,A-E3,recall,0.0,0.0,0.0,no clear difference
+Trimming effect on TCN system,E3,A-E3,F0.5,0.0,0.0,0.0,no clear difference
+Trimming effect on TCN system,E3,A-E3,strict_F0.5_iou0.5,0.0905991701238292,0.008939838612577581,0.1792588818666607,significantly better
+Trimming effect on TCN system,E3,A-E3,mean_iou,0.028578632826487482,-0.002952961750062717,0.06550660085779711,no clear difference
+Trimming effect on TCN system,E3,A-E3,start_error,41.886070246155214,3.7073674242102053,108.33980016732673,significantly worse
+Trimming effect on TCN system,E3,A-E3,end_error,-42.711014027507986,-106.82008976423442,7.1178555803047985,no clear difference
+Trimming effect on TCN system,E3,A-E3,false_alarms,0.0,0.0,0.0,no clear difference
+Trimming effect on LSTM system,E1,A-E1,precision,0.0,0.0,0.0,no clear difference
+Trimming effect on LSTM system,E1,A-E1,recall,0.0,0.0,0.0,no clear difference
+Trimming effect on LSTM system,E1,A-E1,F0.5,0.0,0.0,0.0,no clear difference
+Trimming effect on LSTM system,E1,A-E1,strict_F0.5_iou0.5,0.0993055028142747,0.0021692504981995894,0.2080984009721473,significantly better
+Trimming effect on LSTM system,E1,A-E1,mean_iou,0.028614374769261985,-0.007665040009764955,0.07435998950950885,no clear difference
+Trimming effect on LSTM system,E1,A-E1,start_error,10.9491582174509,-4.532747331691279,30.879249338624316,no clear difference
+Trimming effect on LSTM system,E1,A-E1,end_error,-21.45879503196568,-61.93908103592316,15.873803610184469,no clear difference
+Trimming effect on LSTM system,E1,A-E1,false_alarms,0.0,0.0,0.0,no clear difference
+Final fused system vs original SATSENTINEL,E6,E1,precision,-0.10289695999686754,-0.18131567966786036,-0.03051081756516249,significantly worse
+Final fused system vs original SATSENTINEL,E6,E1,recall,0.008230452674897193,-0.09523809523809518,0.09876543209876543,no clear difference
+Final fused system vs original SATSENTINEL,E6,E1,F0.5,-0.06178365958202647,-0.13107357005873266,0.004708753120006074,no clear difference
+Final fused system vs original SATSENTINEL,E6,E1,strict_F0.5_iou0.5,-0.08843837566947685,-0.1678270785828832,-0.01578365915504422,significantly worse
+Final fused system vs original SATSENTINEL,E6,E1,mean_iou,-0.0053596335378767734,-0.06712893832031588,0.04388916373749289,no clear difference
+Final fused system vs original SATSENTINEL,E6,E1,start_error,-32.56534610101059,-177.83845057748394,86.81233842441077,no clear difference
+Final fused system vs original SATSENTINEL,E6,E1,end_error,45.51183260138441,-112.31952801901008,243.90387409430633,no clear difference
+Final fused system vs original SATSENTINEL,E6,E1,false_alarms,6.333333333333334,2.333333333333333,11.341666666666661,significantly worse
+Recall-oriented final vs original SATSENTINEL,E6R,E1,precision,-0.17076652668184633,-0.2514212864724889,-0.09512112731642433,significantly worse
+Recall-oriented final vs original SATSENTINEL,E6R,E1,recall,0.057613168724279906,-0.06025933000293856,0.17425144300144302,no clear difference
+Recall-oriented final vs original SATSENTINEL,E6R,E1,F0.5,-0.08767857579405458,-0.16744029910464894,-0.010633214477193776,significantly worse
+Recall-oriented final vs original SATSENTINEL,E6R,E1,strict_F0.5_iou0.5,-0.11935987527572336,-0.21447427264155944,-0.030376007551629246,significantly worse
+Recall-oriented final vs original SATSENTINEL,E6R,E1,mean_iou,0.015404142447626112,-0.053110521596096257,0.07913348742731163,no clear difference
+Recall-oriented final vs original SATSENTINEL,E6R,E1,start_error,-38.99796173099463,-186.79800822160877,76.86589868088416,no clear difference
+Recall-oriented final vs original SATSENTINEL,E6R,E1,end_error,3.7781802887847107,-173.71360863999152,199.55350955782814,no clear difference
+Recall-oriented final vs original SATSENTINEL,E6R,E1,false_alarms,12.333333333333332,7.0,19.333333333333332,significantly worse
+Original SATSENTINEL vs NASA,E1,E7,precision,0.12087879805271107,0.019829748167997915,0.2372973736448313,significantly better
+Original SATSENTINEL vs NASA,E1,E7,recall,-0.2098765432098766,-0.3214285714285714,-0.09454732510288076,significantly worse
+Original SATSENTINEL vs NASA,E1,E7,F0.5,0.010479331610217524,-0.07581481842227623,0.10629259969241811,no clear difference
+Original SATSENTINEL vs NASA,E1,E7,strict_F0.5_iou0.5,0.09962858083158832,-0.01996740322116687,0.219788684465666,no clear difference
+Original SATSENTINEL vs NASA,E1,E7,mean_iou,-0.054151557220901675,-0.12780803236619306,0.013831138612000608,no clear difference
+Original SATSENTINEL vs NASA,E1,E7,start_error,42.78467064926278,-67.45383848012524,184.2366111155965,no clear difference
+Original SATSENTINEL vs NASA,E1,E7,end_error,96.16430301501794,-39.3141557475576,275.44692490960335,no clear difference
+Original SATSENTINEL vs NASA,E1,E7,false_alarms,-12.0,-21.0,-4.0,significantly better
+TCN system vs NASA,E3,E7,precision,0.14754943622868155,0.052995190728656834,0.25218290671065935,significantly better
+TCN system vs NASA,E3,E7,recall,-0.16460905349794241,-0.2639384920634921,-0.06406862745098042,significantly worse
+TCN system vs NASA,E3,E7,F0.5,0.047779558194998906,-0.034242593578461954,0.13278795209423638,no clear difference
+TCN system vs NASA,E3,E7,strict_F0.5_iou0.5,0.08960478909480485,-0.03270983427803777,0.21704845951856178,no clear difference
+TCN system vs NASA,E3,E7,mean_iou,-0.04018234012051278,-0.10966619113960957,0.02484953872481279,no clear difference
+TCN system vs NASA,E3,E7,start_error,64.13885357378035,6.209026796934968,153.38022600800068,significantly worse
+TCN system vs NASA,E3,E7,end_error,60.20455805574966,-27.973231797931785,175.4369289449586,no clear difference
+TCN system vs NASA,E3,E7,false_alarms,-13.0,-22.333333333333332,-5.0,significantly better
+Final fused system vs NASA,E6,E7,precision,0.017981838055843524,-0.10081930703250018,0.15213656138984907,no clear difference
+Final fused system vs NASA,E6,E7,recall,-0.2016460905349794,-0.31010335917312654,-0.09577175697865352,significantly worse
+Final fused system vs NASA,E6,E7,F0.5,-0.05130432797180895,-0.1576830803858738,0.05234051144880636,no clear difference
+Final fused system vs NASA,E6,E7,strict_F0.5_iou0.5,0.011190205162111472,-0.08099425618460326,0.10172657013576557,no clear difference
+Final fused system vs NASA,E6,E7,mean_iou,-0.05951119075877845,-0.12082353442920414,-0.0051408113620493665,significantly worse
+Final fused system vs NASA,E6,E7,start_error,10.219324548252189,-111.33011840262422,112.72199351309257,no clear difference
+Final fused system vs NASA,E6,E7,end_error,141.67613561640235,-4.654642374565091,338.2881276629072,no clear difference
+Final fused system vs NASA,E6,E7,false_alarms,-5.666666666666666,-15.666666666666668,4.0,no clear difference
+Recall-oriented final vs NASA,E6R,E7,precision,-0.049887728629135264,-0.1628936650100381,0.07766809098680841,no clear difference
+Recall-oriented final vs NASA,E6R,E7,recall,-0.15226337448559668,-0.2723577235772357,-0.03416666666666668,significantly worse
+Recall-oriented final vs NASA,E6R,E7,F0.5,-0.07719924418383706,-0.17639019914694368,0.027223471662784847,no clear difference
+Recall-oriented final vs NASA,E6R,E7,strict_F0.5_iou0.5,-0.019731294444135045,-0.11052026490605538,0.06287043569968602,no clear difference
+Recall-oriented final vs NASA,E6R,E7,mean_iou,-0.03874741477327556,-0.10057411626137044,0.02002144100771508,no clear difference
+Recall-oriented final vs NASA,E6R,E7,start_error,3.786708918268147,-119.2860384968048,105.18695270590953,no clear difference
+Recall-oriented final vs NASA,E6R,E7,end_error,99.94248330380265,-32.97218882897759,292.05558529091104,no clear difference
+Recall-oriented final vs NASA,E6R,E7,false_alarms,0.33333333333333215,-10.333333333333332,11.0,no clear difference

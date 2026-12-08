@@ -1,0 +1,17 @@
+channels,system,metric,diff_vs_baseline,ci_low,ci_high,clear
+all 81 channels,improved,recall,0.0191223883182286,0.0034005016147873354,0.03703703703703698,True
+all 81 channels,improved,precision,-0.007345923268989717,-0.031933312282629064,0.004488153382655651,False
+all 81 channels,improved,F0.5,0.002709168819793845,-0.012930201295822931,0.015091129551197704,False
+all 81 channels,improved,false_alarms,0.6886666666666668,0.0,2.000000000000001,False
+all 81 channels,control_no_IF,recall,0.0,0.0,0.0,False
+all 81 channels,control_no_IF,precision,-0.014026847244863258,-0.03260236766877234,0.0,False
+all 81 channels,control_no_IF,F0.5,-0.008793652911708812,-0.019898931021018938,0.0,False
+all 81 channels,control_no_IF,false_alarms,1.005,0.0,2.333333333333333,False
+61 test channels,improved,recall,0.016829459115108053,0.0,0.04029922779922776,False
+61 test channels,improved,precision,-0.00943956418580981,-0.03966809991505045,0.0056898185798997395,False
+61 test channels,improved,F0.5,0.0010243448129778523,-0.019132576581629885,0.01744769169238708,False
+61 test channels,improved,false_alarms,0.6546666666666666,0.0,2.0000000000000004,False
+61 test channels,control_no_IF,recall,0.0,0.0,0.0,False
+61 test channels,control_no_IF,precision,-0.012614631352368719,-0.03231607683723885,0.0,False
+61 test channels,control_no_IF,F0.5,-0.007483879589069007,-0.018355631441717684,0.0,False
+61 test channels,control_no_IF,false_alarms,0.657,0.0,1.6666666666666665,False

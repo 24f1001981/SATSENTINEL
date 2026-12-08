@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SATSENTINEL vs NASA Telemanom</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Spacecraft telemetry &middot; NASA SMAP / MSL benchmark</div>
+    <h1>SATSENTINEL</h1>
+    <p class="tagline">A hybrid spacecraft telemetry anomaly detector. A deep LSTM learns what <em>normal</em> telemetry looks like, tuned statistical thresholding flags the deviations, and a boundary-trimming step tightens every alert &mdash; built to cut false alarms and tested head-to-head against NASA&rsquo;s original Telemanom.</p>
+    <div class="chips" id="hero-stats"></div>
+  </div>
+</header>
+<main>
+  <section class="steps">
+    <div class="step"><span class="num">1</span><div><b>Learn normal</b><br>A 2-layer LSTM predicts the next telemetry value from the last 50 steps, trained only on normal training data.</div></div>
+    <div class="step"><span class="num">2</span><div><b>Flag deviations</b><br>Prediction errors are smoothed and thresholded with NASA&rsquo;s own dynamic thresholding, tuned on separate validation channels.</div></div>
+    <div class="step"><span class="num">3</span><div><b>Tighten the alert</b><br>Each flagged interval&rsquo;s start and end are trimmed using the anomaly score, with no ground truth involved.</div></div>
+  </section>
+
+  <section class="card" id="verdict-card"><h2>Result at a glance</h2><div id="verdict">Loading...</div></section>
+
+  <section class="card"><h2>Final comparison table</h2>
+    <p class="note" id="table-note"></p>
+    <div class="scroll"><table id="metric-table"></table></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>Detection quality</h2><div class="chartbox"><canvas id="chart-quality"></canvas></div></div>
+    <div class="card"><h2>Where SATSENTINEL is stronger</h2>
+      <div id="strengths" class="tiles"></div>
+      <p class="note" id="strengths-note"></p></div>
+  </section>
+  <section class="grid3">
+    <div class="card"><h2>False alarms (all test channels)</h2><div class="chartbox small"><canvas id="chart-fa"></canvas></div></div>
+  
+    <div class="card"><h2>Stability across 3 seeds</h2><div class="chartbox small"><canvas id="chart-seeds"></canvas></div></div>
+  </section>
+
+  <section class="card"><h2>Channel viewer</h2>
+    <div class="controls">
+      <label>Channel <select id="chan-select"></select></label>
+      <label>SATSENTINEL seed <select id="seed-select"></select></label>
+      <span id="chan-badge" class="badge"></span>
+    </div>
+    <p class="note" id="chan-note"></p>
+    <div class="legend">
+      <span><i style="background:#16a34a"></i>True anomaly</span>
+      <span><i style="background:#2563eb"></i>NASA prediction</span>
+      <span><i style="background:#dc2626"></i>SATSENTINEL prediction</span>
+    </div>
+    <div class="chartbox tall"><canvas id="chart-channel"></canvas></div>
+    <div class="grid2 tight">
+      <div id="chan-summary"></div>
+    </div>
+    <div class="scroll"><table id="chan-table"></table></div>
+  </section>
+</main>
+<script src="vendor/chart.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,156 +1,140 @@
-// SATSENTINEL dashboard - plain JavaScript + Chart.js. Data comes from the FastAPI backend (/api/...).
-const COLORS = { nasa: '#2563eb', sat: '#dc2626', truth: '#16a34a', better: '#16a34a', worse: '#dc2626', none: '#9ca3af' };
+// SATSENTINEL dashboard - plain JavaScript + Chart.js. Data comes from the FastAPI backend (/api/...). Nothing is hard-coded.
+let SYSTEMS = [];                       // [{key, name, color}] : nasa, v1, v2, v3
+const TRUTH = '#16a34a';
 const charts = {};
-const api = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(path + ' -> ' + r.status); return r.json(); };
+const api = async (path, ms = 30000) => {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(path, { signal: ctl.signal, cache: 'no-store' }); if (!r.ok) throw new Error(path + ' -> ' + r.status); return await r.json(); }
+  catch (e) { throw new Error(e.name === 'AbortError' ? path + ' timed out after ' + ms / 1000 + 's' : e.message); }
+  finally { clearTimeout(t); }
+};
+// show any uncaught error on the page instead of leaving "Loading..." forever
+const showFatal = (msg) => { const v = document.getElementById('verdict'); if (v && /^Loading/.test(v.textContent.trim())) v.innerHTML = `<p class="err">Dashboard error: ${msg}</p>`; };
+window.addEventListener('error', (e) => showFatal(e.message));
+window.addEventListener('unhandledrejection', (e) => showFatal((e.reason && e.reason.message) || e.reason));
 const $ = (id) => document.getElementById(id);
-const fmt = (m, v) => m.unit === '0-1' ? v.toFixed(3) : m.unit === 'count' ? v.toFixed(0) : v.toFixed(0);
-const fmtSat = (m, v, sd) => m.unit === 'count' ? `${v.toFixed(1)} ± ${sd.toFixed(1)}` : m.unit === '0-1' ? `${v.toFixed(3)} ± ${sd.toFixed(3)}` : `${v.toFixed(0)} ± ${sd.toFixed(0)}`;
+const sys = (k) => SYSTEMS.find(s => s.key === k);
+const SHORT = { nasa: 'NASA', v1: 'v1 (LSTM)', v2: 'v2 (GRU)', v3: 'Final v3 (TCN)' };
+const f = (m, v) => m.unit === '0-1' ? v.toFixed(3) : m.unit === 'count' ? v.toFixed(1) : v.toFixed(0);
+const fPm = (m, v, sd) => `${f(m, v)} ± ${f(m, sd)}`;
 const signed = (m, v) => (v >= 0 ? '+' : '') + (m.unit === '0-1' ? v.toFixed(3) : v.toFixed(1));
 
-function makeChart(id, config) {
-  if (charts[id]) charts[id].destroy();
-  charts[id] = new Chart($(id), config);
-  return charts[id];
-}
+function makeChart(id, config) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart($(id), config); return charts[id]; }
 
-// draws true/predicted intervals as coloured bands inside the channel chart
+// draws true / predicted intervals as coloured bands inside the channel chart
 const bandsPlugin = {
   id: 'bands',
   beforeDatasetsDraw(chart, args, opts) {
     if (!opts || !opts.lanes) return;
     const { ctx, chartArea: { top, bottom, left, right }, scales: { x } } = chart;
-    const h = bottom - top, laneH = h * 0.07;
+    const h = bottom - top, laneH = h * 0.055;
     ctx.save();
-    (opts.tint || []).forEach(([s, e]) => {            // light full-height tint for the true anomaly
+    (opts.tint || []).forEach(([s, e]) => {
       const x0 = Math.max(left, x.getPixelForValue(s)), x1 = Math.min(right, x.getPixelForValue(e + 1));
       ctx.fillStyle = 'rgba(22,163,74,0.12)'; ctx.fillRect(x0, top, Math.max(2, x1 - x0), h);
     });
-    opts.lanes.forEach((lane, i) => {
-      lane.intervals.forEach(([s, e]) => {
-        const x0 = Math.max(left, x.getPixelForValue(s)), x1 = Math.min(right, x.getPixelForValue(e + 1));
-        ctx.fillStyle = lane.color; ctx.fillRect(x0, top + i * (laneH + 3) + 2, Math.max(3, x1 - x0), laneH);
-      });
-    });
+    opts.lanes.forEach((lane, i) => lane.intervals.forEach(([s, e]) => {
+      const x0 = Math.max(left, x.getPixelForValue(s)), x1 = Math.min(right, x.getPixelForValue(e + 1));
+      ctx.fillStyle = lane.color; ctx.fillRect(x0, top + i * (laneH + 3) + 2, Math.max(3, x1 - x0), laneH);
+    }));
     ctx.restore();
   }
 };
-Chart.register(bandsPlugin);
+if (typeof Chart !== 'undefined') Chart.register(bandsPlugin); else showFatal('Chart.js failed to load (frontend/vendor/chart.umd.js missing or blocked).');
 
-function renderStrengths(summary, st) {
-  const by = Object.fromEntries(summary.metrics.map(m => [m.key, m]));
-  const p = by.precision, sf = by['strict_F0.5_iou0.5'], f = by['F0.5'];
-  const tile = (big, small) => `<div class="tile"><div class="big">${big}</div><div class="small">${small}</div></div>`;
-  $('strengths').innerHTML =
-    tile(`${st.false_alarm_reduction_pct.toFixed(0)}% fewer false alarms`, `${st.nasa.false_alarms} (NASA) &rarr; ${st.satsentinel_false_alarms_mean.toFixed(0)} (SATSENTINEL, avg of ${summary.n_seeds} seeds) across ${st.n_test_channels} test channels. Statistically significant.`) +
-    tile(`${p.nasa.toFixed(2)} &rarr; ${p.sat_mean.toFixed(2)} precision`, `When SATSENTINEL raises an alert it is correct more often. Change ${signed(p, p.delta)}, 95% interval ${signed(p, p.ci_low)} to ${signed(p, p.ci_high)}: significant.`) +
-    tile(`${st.nasa.channels_with_false_alarm} &rarr; ${st.satsentinel_channels_with_false_alarm_mean.toFixed(0)} channels`, `Test channels (of ${st.n_test_channels}) that get at least one false alarm, NASA vs SATSENTINEL (avg of seeds).`) +
-    tile(`${sf.nasa.toFixed(2)} &rarr; ${sf.sat_mean.toFixed(2)} strict F0.5`, `Whole-interval accuracy (IoU &ge; 0.5): ahead on average, and ${f.nasa.toFixed(3)} &rarr; ${f.sat_mean.toFixed(3)} on the primary F0.5. Seed-to-seed spread of F0.5 is only ${f.sat_std.toFixed(3)}.`);
-  $('strengths-note').textContent = `Price of this precision: recall ${by.recall.nasa.toFixed(2)} (NASA) vs ${by.recall.sat_mean.toFixed(2)} (SATSENTINEL).`;
-}
+const by = (summary) => Object.fromEntries(summary.metrics.map(m => [m.key, m]));
 
 function renderHero(summary, st) {
-  const by = Object.fromEntries(summary.metrics.map(m => [m.key, m]));
-  const chip = (v, l) => `<div class="chip"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const b = by(summary), chip = (v, l) => `<div class="chip"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const nasa = b.false_alarms.values.nasa.mean, v3 = b.false_alarms.values.v3.mean;
   $('hero-stats').innerHTML =
-    chip(`${st.false_alarm_reduction_pct.toFixed(0)}% fewer`, `false alarms than NASA (${st.nasa.false_alarms} &rarr; ${st.satsentinel_false_alarms_mean.toFixed(0)})`) +
-    chip(by.precision.sat_mean.toFixed(2), `precision (NASA ${by.precision.nasa.toFixed(2)})`) +
-    chip(by['strict_F0.5_iou0.5'].sat_mean.toFixed(2), `whole-interval F0.5 (NASA ${by['strict_F0.5_iou0.5'].nasa.toFixed(2)})`) +
+    chip(`${st.v3_false_alarm_reduction_pct.toFixed(0)}% fewer`, `false alarms than NASA (${nasa.toFixed(0)} &rarr; ${v3.toFixed(0)}) with the final v3`) +
+    chip(b.precision.values.v3.mean.toFixed(2), `precision of the final v3 (NASA ${b.precision.values.nasa.mean.toFixed(2)})`) +
+    chip(b['F0.5'].values.v3.mean.toFixed(2), `F0.5 of the final v3 (NASA ${b['F0.5'].values.nasa.mean.toFixed(2)})`) +
     chip(`${summary.n_test_channels} channels`, `held-out test set, ${summary.n_test_events} true anomalies`);
 }
 
 function renderVerdict(summary) {
-  const groups = { better: [], worse: [], none: [] };
-  summary.metrics.forEach(m => groups[m.verdict.kind].push(m.label.replace(' (primary)', '')));
-  const f05 = summary.metrics.find(m => m.key === 'F0.5');
-  const line = (kind, title, cls) => groups[kind].length ? `<p><span class="badge ${cls}">${title}</span> ${groups[kind].join(', ')}</p>` : '';
+  const b = by(summary), groups = { better: [], worse: [], none: [] };
+  summary.metrics.forEach(m => groups[m.v3_vs_nasa.kind].push(m.label.replace(' (primary)', '')));
+  const f05 = b['F0.5'], line = (kind, title) => groups[kind].length ? `<p><span class="badge ${kind}">${title}</span> ${groups[kind].join(', ')}</p>` : '';
+  const row = (k) => `${sys(k).name} ${f05.values[k].mean.toFixed(3)}`;
   $('verdict').innerHTML =
-    `<p>On the same <b>${summary.n_test_channels} test channels</b> (${summary.n_test_events} true anomalies), SATSENTINEL is a <b>trade-off</b>, not a win on every metric.</p>` +
-    line('better', 'Significantly better', 'better') + line('worse', 'Significantly worse', 'worse') + line('none', 'No clear difference', 'none') +
-    `<p>Primary metric F0.5: NASA ${f05.nasa.toFixed(3)} vs SATSENTINEL ${f05.sat_mean.toFixed(3)} (change ${signed(f05, f05.delta)}, 95% interval ${signed(f05, f05.ci_low)} to ${signed(f05, f05.ci_high)}). ` +
-    `${f05.verdict.kind === 'none' ? 'This is not statistically proven.' : ''}</p>`;
+    `<p>On the same <b>${summary.n_test_channels} test channels</b> (${summary.n_test_events} true anomalies), the final SATSENTINEL (v3, TCN) compared with NASA Telemanom is a <b>trade-off</b>, not a win on every metric.</p>` +
+    line('better', 'Significantly better') + line('worse', 'Significantly worse') + line('none', 'No clear difference') +
+    `<p>Primary metric F0.5: ${row('nasa')}; ${row('v1')}; ${row('v2')}; <b>${row('v3')}</b>. Final v3 vs NASA: change ${signed(f05, f05.v3_vs_nasa.delta)}, 95% interval ${signed(f05, f05.v3_vs_nasa.ci_low)} to ${signed(f05, f05.v3_vs_nasa.ci_high)}. ` +
+    `${f05.v3_vs_nasa.kind === 'none' ? 'This is not statistically proven.' : ''}</p>`;
 }
 
 function renderTable(summary) {
-  $('table-note').textContent = `NASA = original Telemanom code. SATSENTINEL = mean ± std over ${summary.n_seeds} training seeds.`;
-  let html = '<tr><th>Metric</th><th>NASA</th><th>SATSENTINEL</th><th>Change [95% interval]</th><th>Verdict</th></tr>';
+  $('table-note').textContent = `NASA = original Telemanom code (one deterministic run). SATSENTINEL v1, v2 and final v3 = mean ± std over ${summary.n_seeds} training seeds, same data, same evaluation. The last two columns compare the final v3 with NASA (paired bootstrap over test channels). The test channels were inspected in earlier iterations, and v3's lead over v1 is narrow.`;
+  let html = '<tr><th>Metric</th>' + SYSTEMS.map(s => `<th style="color:${s.color}">${SHORT[s.key]}</th>`).join('') + '<th>v3 vs NASA [95% interval]</th><th>Verdict</th></tr>';
   summary.metrics.forEach(m => {
     html += `<tr><td>${m.label}${m.higher_is_better ? '' : ' <span class="note">(lower is better)</span>'}</td>` +
-      `<td class="num">${fmt(m, m.nasa)}</td><td class="num">${fmtSat(m, m.sat_mean, m.sat_std)}</td>` +
-      `<td class="num">${signed(m, m.delta)} [${signed(m, m.ci_low)}, ${signed(m, m.ci_high)}]</td>` +
-      `<td><span class="badge ${m.verdict.kind}">${m.verdict.label}</span></td></tr>`;
+      SYSTEMS.map(s => `<td class="num">${s.key === 'nasa' ? f(m, m.values.nasa.mean) : fPm(m, m.values[s.key].mean, m.values[s.key].std)}</td>`).join('') +
+      `<td class="num">${signed(m, m.v3_vs_nasa.delta)} [${signed(m, m.v3_vs_nasa.ci_low)}, ${signed(m, m.v3_vs_nasa.ci_high)}]</td>` +
+      `<td><span class="badge ${m.v3_vs_nasa.kind}">${m.v3_vs_nasa.label}</span></td></tr>`;
   });
   $('metric-table').innerHTML = html;
 }
 
-function renderSummaryCharts(summary, seeds, st) {
-  const by = Object.fromEntries(summary.metrics.map(m => [m.key, m]));
-  const q = ['precision', 'recall', 'F0.5', 'strict_F0.5_iou0.5', 'mean_iou'];
+function renderStrengths(summary, st) {
+  const b = by(summary), tile = (big, small) => `<div class="tile"><div class="big">${big}</div><div class="small">${small}</div></div>`;
+  const v = (k, key) => b[key].values[k].mean, vd = (key) => b[key].v3_vs_nasa;
+  const lab = (key) => vd(key).label.toLowerCase();
+  const n = st.systems.nasa, s3 = st.systems.v3;
+  $('strengths').innerHTML =
+    tile(`${st.v3_false_alarm_reduction_pct.toFixed(0)}% fewer false alarms`, `${n.false_alarms.toFixed(0)} (NASA) &rarr; ${s3.false_alarms.toFixed(0)} (final v3, avg of ${summary.n_seeds} seeds) across ${st.n_test_channels} test channels: ${lab('false_alarms')}.`) +
+    tile(`${v('nasa', 'precision').toFixed(2)} &rarr; ${v('v3', 'precision').toFixed(2)} precision`, `When the final v3 raises an alert it is correct more often. Change ${signed(b.precision, vd('precision').delta)}, 95% interval ${signed(b.precision, vd('precision').ci_low)} to ${signed(b.precision, vd('precision').ci_high)}: ${lab('precision')}.`) +
+    tile(`${n.channels_with_false_alarm.toFixed(0)} &rarr; ${s3.channels_with_false_alarm.toFixed(0)} channels`, `Test channels (of ${st.n_test_channels}) that get at least one false alarm, NASA vs final v3 (avg of seeds).`) +
+    tile(`${v('nasa', 'strict_F0.5_iou0.5').toFixed(2)} &rarr; ${v('v3', 'strict_F0.5_iou0.5').toFixed(2)} strict F0.5`, `Whole-interval accuracy (IoU &ge; 0.5): ${lab('strict_F0.5_iou0.5')}. Primary F0.5 ${v('nasa', 'F0.5').toFixed(3)} &rarr; ${v('v3', 'F0.5').toFixed(3)}: ${lab('F0.5')}.`);
+  $('strengths-note').textContent = `Price of this precision: recall ${v('nasa', 'recall').toFixed(2)} (NASA) vs ${v('v3', 'recall').toFixed(2)} (final v3): ${lab('recall')}.`;
+}
+
+function renderCharts(summary, seeds, st) {
+  const b = by(summary), q = ['precision', 'recall', 'F0.5', 'strict_F0.5_iou0.5', 'mean_iou'];
   makeChart('chart-quality', { type: 'bar',
-    data: { labels: q.map(k => by[k].label.replace(' (primary)', '').replace(' (IoU >= 0.5)', '')),
-      datasets: [{ label: 'NASA', data: q.map(k => by[k].nasa), backgroundColor: COLORS.nasa },
-                 { label: 'SATSENTINEL', data: q.map(k => by[k].sat_mean), backgroundColor: COLORS.sat }] },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1 } }, plugins: { legend: { position: 'bottom' } } } });
-
-  const fa = by['false_alarms'];
+    data: { labels: q.map(k => b[k].label.replace(' (primary)', '').replace(' (IoU >= 0.5)', '')),
+      datasets: SYSTEMS.map(s => ({ label: s.name, data: q.map(k => b[k].values[s.key].mean), backgroundColor: s.color })) },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1 } }, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } } });
+  const short = SYSTEMS.map(s => s.key === 'nasa' ? 'NASA' : s.key);
   makeChart('chart-fa', { type: 'bar',
-    data: { labels: ['NASA', 'SATSENTINEL'], datasets: [{ data: [fa.nasa, fa.sat_mean], backgroundColor: [COLORS.nasa, COLORS.sat] }] },
+    data: { labels: short, datasets: [{ data: SYSTEMS.map(s => st.systems[s.key].false_alarms), backgroundColor: SYSTEMS.map(s => s.color) }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } });
-
-  const perSeed = Object.values(st.satsentinel_per_seed).map(v => v.channels_with_false_alarm);
   makeChart('chart-fach', { type: 'bar',
-    data: { labels: ['NASA', 'SATSENTINEL (avg of 3 seeds)'], datasets: [{ data: [st.nasa.channels_with_false_alarm, st.satsentinel_channels_with_false_alarm_mean], backgroundColor: [COLORS.nasa, COLORS.sat] }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false },
-      tooltip: { callbacks: { label: c => c.dataIndex === 0 ? `${c.raw} of ${st.n_test_channels} channels` : `${c.raw.toFixed(1)} of ${st.n_test_channels} channels (seeds: ${perSeed.join(', ')})` } } },
-      scales: { y: { beginAtZero: true, title: { display: true, text: `of ${st.n_test_channels} test channels` } } } } });
-
-  const shades = ['#fca5a5', '#ef4444', '#991b1b'], sm = ['precision', 'recall', 'F0.5'];
+    data: { labels: short, datasets: [{ data: SYSTEMS.map(s => st.systems[s.key].channels_with_false_alarm), backgroundColor: SYSTEMS.map(s => s.color) }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: `of ${st.n_test_channels} test channels` } } } } });
+  const shades = ['#d1d5db', '#9ca3af', '#4b5563'], ks = ['v1', 'v2', 'v3'];
   makeChart('chart-seeds', { type: 'bar',
-    data: { labels: ['Precision', 'Recall', 'F0.5'],
-      datasets: seeds.map((s, i) => ({ label: 'seed ' + s.seed, data: sm.map(k => s[k]), backgroundColor: shades[i % 3] })) },
+    data: { labels: ks.map(k => k + ' (' + sys(k).name.match(/\((.*)\)/)[1] + ')'), datasets: [0, 1, 2].map(i => ({ label: 'seed ' + i, data: ks.map(k => seeds.find(r => r.system === k && r.seed === i)['F0.5']), backgroundColor: shades[i] })) },
     options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 1 } }, plugins: { legend: { position: 'bottom' } } } });
 }
 
 async function loadChannel() {
   const id = $('chan-select').value, seed = $('seed-select').value;
   const d = await api(`/api/channel/${id}?seed=${seed}`);
-  const badge = $('chan-badge');
-  badge.className = 'badge ' + d.set;
-
+  $('chan-badge').className = 'badge ' + d.set; $('chan-badge').textContent = d.set;
   makeChart('chart-channel', { type: 'line',
     data: { datasets: [{ label: 'Telemetry', data: d.x.map((x, i) => ({ x, y: d.y[i] })), borderColor: '#374151', borderWidth: 1, pointRadius: 0, parsing: false }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false,
       scales: { x: { type: 'linear', min: 0, max: d.length, title: { display: true, text: 'Sample index' } }, y: { title: { display: true, text: 'Telemetry value' } } },
-      plugins: { legend: { display: false }, bands: { tint: d.true,
-        lanes: [{ intervals: d.true, color: COLORS.truth }, { intervals: d.nasa, color: COLORS.nasa }, { intervals: d.satsentinel, color: COLORS.sat }] } } } });
-
-  const sm = (name, s) => `<b>${name}:</b> found ${s.found} of ${d.true.length} true anomalies, missed ${s.missed}, ${s.false_alarms} false alarm(s), ${s.n_pred} predicted interval(s)`;
-  $('chan-summary').innerHTML = `<div>${sm('NASA', d.nasa_summary)}</div><div>${sm('SATSENTINEL', d.satsentinel_summary)}</div>`;
-
-  const cell = r => r.found ? `${r.start}-${r.end}` : '<span class="err">missed</span>';
-  const iouCell = r => r.found ? r.iou.toFixed(2) : '-';
-  const errCell = r => r.found ? `${r.start_err} / ${r.end_err}` : '-';
-  let html = '<tr><th>True interval</th><th>NASA interval</th><th>NASA IoU</th><th>NASA start / end error</th><th>SATSENTINEL interval</th><th>SAT IoU</th><th>SAT start / end error</th></tr>';
-  d.table.forEach(r => {
-    html += `<tr><td>${r.true_start}-${r.true_end}</td><td>${cell(r.nasa)}</td><td class="num">${iouCell(r.nasa)}</td><td class="num">${errCell(r.nasa)}</td>` +
-            `<td>${cell(r.satsentinel)}</td><td class="num">${iouCell(r.satsentinel)}</td><td class="num">${errCell(r.satsentinel)}</td></tr>`;
-  });
+      plugins: { legend: { display: false }, bands: { tint: d.true, lanes: [{ intervals: d.true, color: TRUTH }].concat(SYSTEMS.map(s => ({ intervals: d.lanes[s.key], color: s.color }))) } } } });
+  $('chan-summary').innerHTML = SYSTEMS.map(s => { const m = d.summaries[s.key];
+    return `<div><b style="color:${s.color}">${s.name}:</b> found ${m.found} of ${d.true.length} true anomalies, missed ${m.missed}, ${m.false_alarms} false alarm(s), ${m.n_pred} predicted interval(s)</div>`; }).join('');
+  const cell = (r) => r.found ? `${r.start}-${r.end} <span class="note">(IoU ${r.iou.toFixed(2)})</span>` : '<span class="err">missed</span>';
+  let html = '<tr><th>True interval</th>' + SYSTEMS.map(s => `<th style="color:${s.color}">${s.name}</th>`).join('') + '</tr>';
+  d.table.forEach(r => { html += `<tr><td>${r.true_start}-${r.true_end}</td>` + SYSTEMS.map(s => `<td>${cell(r[s.key])}</td>`).join('') + '</tr>'; });
   $('chan-table').innerHTML = html;
 }
 
-function renderOverview(o) {
-  let html = `<p>${o.channels_total} labelled channels, ${o.anomalies_total} annotated anomalies. Split: ${o.validation_channels} validation channels (tuning only) and ${o.test_channels} test channels (measured only).</p>`;
-  html += '<table><tr><th>Spacecraft</th><th>Channels</th><th>Anomalies</th></tr>' + o.spacecraft.map(s => `<tr><td>${s.spacecraft}</td><td class="num">${s.channels}</td><td class="num">${s.anomalies}</td></tr>`).join('') + '</table>';
-  const n = o.nasa_all_rows;
-  html += `<p class="note">NASA original run on all 82 label rows: precision ${n.precision}, recall ${n.recall}, F0.5 ${n['F0.5_pooled_counts']}.</p>`;
-  $('overview').innerHTML = html;
-}
-
 async function init() {
+  if (location.protocol === 'file:') { $('verdict').innerHTML = '<p class="err">This page was opened as a file. Start the backend (<code>python -m uvicorn backend.main:app --port 8000</code>) and open <b>http://127.0.0.1:8000</b> instead.</p>'; return; }
+  if (typeof Chart === 'undefined') return;
   try {
-    const [summary, seeds, overview, strengths, channels, health] = await Promise.all([
-      api('/api/summary'), api('/api/seeds'), api('/api/overview'), api('/api/strengths'), api('/api/channels'), api('/api/health')]);
-    renderHero(summary, strengths); renderVerdict(summary); renderTable(summary); renderSummaryCharts(summary, seeds, strengths); renderStrengths(summary, strengths);
-
+    const [summary, seeds, strengths, channels, health] = await Promise.all([api('/api/summary'), api('/api/seeds'), api('/api/strengths'), api('/api/channels'), api('/api/health')]);
+    SYSTEMS = health.systems;
+    $('legend').innerHTML = `<span><i style="background:${TRUTH}"></i>True anomaly</span>` + SYSTEMS.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('');
+    renderHero(summary, strengths); renderVerdict(summary); renderTable(summary); renderStrengths(summary, strengths); renderCharts(summary, seeds, strengths);
     const sel = $('chan-select');
     const og = (title, items) => `<optgroup label="${title}">` + items.map(c => `<option value="${c.chan_id}">${c.chan_id} (${c.spacecraft}, ${c.n_true} anomal${c.n_true === 1 ? 'y' : 'ies'})</option>`).join('') + '</optgroup>';
     sel.innerHTML = og('Test channels (never used for tuning)', channels.filter(c => c.set === 'test')) + og('Validation channels (used for tuning)', channels.filter(c => c.set === 'validation'));
@@ -159,7 +143,7 @@ async function init() {
     sel.value = health.demo_channel;
     await loadChannel();
   } catch (e) {
-    $('verdict').innerHTML = `<p class="err">Could not load data: ${e.message}. Is the backend running (uvicorn backend.main:app)?</p>`;
+    $('verdict').innerHTML = `<p class="err">Could not load data: ${e.message}. Is the backend running (python -m uvicorn backend.main:app --port 8000) and are you on http://127.0.0.1:8000 ?</p>`;
     console.error(e);
   }
 }

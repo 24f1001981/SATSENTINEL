@@ -4,5 +4,5 @@ numpy
 pandas
 scikit-learn
 more_itertools
-# only needed with: python run_pipeline.py --retrain
-# torch
+# torch is needed to retrain the predictors (scripts/08, run_pipeline.py --retrain)
+torch

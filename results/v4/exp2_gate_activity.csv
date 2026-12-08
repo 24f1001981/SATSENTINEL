@@ -1,0 +1,7 @@
+system,seed,gated_channels(no baseline detection),true_events_in_gated_channels,intervals_added,of_which_hit_a_true_event,added_false_alarms
+improved,0,26,35,6,5,1
+control_no_IF,0,26,35,1,0,1
+improved,1,32,43,2,1,1
+control_no_IF,1,32,43,1,0,1
+improved,2,29,39,0,0,0
+control_no_IF,2,29,39,1,0,1

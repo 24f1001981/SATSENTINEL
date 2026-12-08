@@ -1,0 +1,85 @@
+{
+ "predictor": "tcn",
+ "val_floor_F0.5_nasa": 0.8411214953271028,
+ "per_setting_validation": {
+  "w=0.00, static": {
+   "mean_val_F0.5": 0.4369747899159664,
+   "mean_val_recall": 0.17391304347826086,
+   "mean_val_FP": 1.6666666666666667,
+   "mean_val_precision": 0.7619047619047619
+  },
+  "w=0.25, static": {
+   "mean_val_F0.5": 0.582328996727592,
+   "mean_val_recall": 0.2898550724637681,
+   "mean_val_FP": 2.0,
+   "mean_val_precision": 0.7895021645021645
+  },
+  "w=0.50, static": {
+   "mean_val_F0.5": 0.7108371854134566,
+   "mean_val_recall": 0.34782608695652173,
+   "mean_val_FP": 0.3333333333333333,
+   "mean_val_precision": 0.9629629629629629
+  },
+  "w=0.75, static": {
+   "mean_val_F0.5": 0.7453739940042604,
+   "mean_val_recall": 0.4492753623188406,
+   "mean_val_FP": 1.3333333333333333,
+   "mean_val_precision": 0.8982683982683982
+  },
+  "w=1.00, static": {
+   "mean_val_F0.5": 0.8291873963515756,
+   "mean_val_recall": 0.5217391304347826,
+   "mean_val_FP": 0.3333333333333333,
+   "mean_val_precision": 0.9743589743589745
+  },
+  "w=0.25, adaptive g=1": {
+   "mean_val_F0.5": 0.715062968618757,
+   "mean_val_recall": 0.391304347826087,
+   "mean_val_FP": 1.0,
+   "mean_val_precision": 0.9285714285714285
+  },
+  "w=0.50, adaptive g=1": {
+   "mean_val_F0.5": 0.7390420175230302,
+   "mean_val_recall": 0.4202898550724638,
+   "mean_val_FP": 1.0,
+   "mean_val_precision": 0.9285714285714285
+  },
+  "w=0.75, adaptive g=1": {
+   "mean_val_F0.5": 0.7797757233474787,
+   "mean_val_recall": 0.5072463768115942,
+   "mean_val_FP": 1.3333333333333333,
+   "mean_val_precision": 0.9095238095238095
+  },
+  "w=0.25, adaptive g=2": {
+   "mean_val_F0.5": 0.7568827907810959,
+   "mean_val_recall": 0.4057971014492754,
+   "mean_val_FP": 0.3333333333333333,
+   "mean_val_precision": 0.9666666666666667
+  },
+  "w=0.50, adaptive g=2": {
+   "mean_val_F0.5": 0.7854542193525246,
+   "mean_val_recall": 0.4492753623188406,
+   "mean_val_FP": 0.3333333333333333,
+   "mean_val_precision": 0.9743589743589745
+  },
+  "w=0.75, adaptive g=2": {
+   "mean_val_F0.5": 0.7700643845222158,
+   "mean_val_recall": 0.463768115942029,
+   "mean_val_FP": 1.0,
+   "mean_val_precision": 0.9333333333333332
+  }
+ },
+ "recall_rule_value": {
+  "w=0.25, static": -1.0,
+  "w=0.50, static": -1.0,
+  "w=0.75, static": -1.0,
+  "w=0.25, adaptive g=1": -1.0,
+  "w=0.50, adaptive g=1": -1.0,
+  "w=0.75, adaptive g=1": -1.0,
+  "w=0.25, adaptive g=2": -1.0,
+  "w=0.50, adaptive g=2": -1.0,
+  "w=0.75, adaptive g=2": -1.0
+ },
+ "E5_fusion_setting": "w=0.50, adaptive g=2",
+ "E5R_fusion_setting": "w=0.50, adaptive g=2"
+}

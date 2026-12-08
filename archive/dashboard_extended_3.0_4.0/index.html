@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SATSENTINEL 3.0 &middot; hybrid spacecraft anomaly detection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Spacecraft telemetry &middot; NASA SMAP / MSL benchmark &middot; versions 3.0 + 4.0</div>
+    <h1>SATSENTINEL</h1>
+    <p class="tagline">A hybrid multi-model detector for spacecraft telemetry. A <em>temporal predictor</em> learns what normal telemetry looks like, an <em>Isolation Forest</em> judges the statistics of each telemetry window, <em>Adaptive Score Fusion</em> combines the two, and NASA&rsquo;s dynamic thresholding plus boundary refinement turn the score into alerts. Built as a controlled experiment: every component is tested on its own, so the dashboard shows what actually helped &mdash; and what did not.</p>
+    <div class="chips" id="hero-stats"></div>
+  </div>
+</header>
+<main>
+  <section class="steps five">
+    <div class="step"><span class="num">1</span><div><b>Predict</b><br>An LSTM, GRU or TCN predicts the next telemetry value from the last 50 steps. The best one is chosen on validation channels.</div></div>
+    <div class="step"><span class="num">2</span><div><b>Isolate</b><br>An Isolation Forest scores 17 statistics of each telemetry window, trained on normal training telemetry only.</div></div>
+    <div class="step"><span class="num">3</span><div><b>Fuse</b><br>Both scores are normalised and combined; the detector that is more confident at a given moment gets more weight.</div></div>
+    <div class="step"><span class="num">4</span><div><b>Threshold</b><br>NASA&rsquo;s own dynamic thresholding turns the fused score into intervals, tuned on separate validation channels.</div></div>
+    <div class="step"><span class="num">5</span><div><b>Refine</b><br>Interval starts and ends are trimmed with median/MAD statistics &mdash; kept only if validation shows it helps.</div></div>
+  </section>
+
+  <section class="card" id="verdict-card"><h2>Result at a glance</h2><div id="verdict">Loading...</div></section>
+
+
+  <section class="card" id="status-card"><h2>Project status &mdash; stopping rule</h2>
+    <p class="note">The project is complete when every item below is done. If the final recovery experiment had failed, the project would stop anyway: a well-evaluated negative result is a valid result.</p>
+    <div class="scroll"><table id="check-table"></table></div>
+  </section>
+
+  <section class="card"><h2>SATSENTINEL 4.0 &mdash; why recall is limited</h2>
+    <p class="note" id="diag-note"></p>
+    <div class="grid2 tight"><div class="scroll"><table id="diag-table"></table></div><div class="scroll"><table id="diag-recall"></table></div></div>
+    <h3>Loosening NASA&rsquo;s pruning parameter p (fixed settings, no tuning)</h3>
+    <p class="note" id="psweep-note"></p>
+    <div class="scroll"><table id="psweep-table"></table></div>
+  </section>
+
+  <section class="card"><h2>Experiment 1 &mdash; adaptive thresholding (negative result)</h2>
+    <p class="note" id="e1-note"></p>
+    <div class="scroll"><table id="e1-table"></table></div>
+    <div class="grid2 tight"><div><h3>Best recall at a false-alarm budget (all 81 channels)</h3><div class="chartbox small"><canvas id="chart-e1fa"></canvas></div></div><div id="e1-text"></div></div>
+  </section>
+
+  <section class="card"><h2>Final experiment &mdash; narrowly gated recovery</h2>
+    <p class="note" id="e2-note"></p>
+    <div class="scroll"><table id="e2-table"></table></div>
+    <div id="e2-text"></div>
+    <div class="scroll"><table id="e2-boot"></table></div>
+  </section>
+
+  <section class="card"><h2>Which component helped? (SATSENTINEL 3.0)</h2>
+    <p class="note" id="comp-note"></p>
+    <div id="components" class="tiles tiles3"></div>
+  </section>
+
+  <section class="card"><h2>Research targets</h2>
+    <p class="note" id="targets-note"></p>
+    <div class="scroll"><table id="targets-table"></table></div>
+  </section>
+
+  <section class="card"><h2>Experiments E1&ndash;E7</h2>
+    <p class="note" id="exp-note"></p>
+    <div class="scroll"><table id="exp-table"></table></div>
+  </section>
+
+  <section class="card"><h2>Component comparisons (paired bootstrap)</h2>
+    <p class="note" id="cmp-note"></p>
+    <div class="scroll"><table id="cmp-table"></table></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>Detection quality</h2><div class="chartbox"><canvas id="chart-quality"></canvas></div></div>
+    <div class="card"><h2>Fusion weight sweep (validation channels)</h2><p class="note" id="fusion-note"></p><div class="chartbox"><canvas id="chart-fusion"></canvas></div></div>
+  </section>
+  <section class="grid3">
+    <div class="card"><h2>False alarms (all test channels)</h2><div class="chartbox small"><canvas id="chart-fa"></canvas></div></div>
+    <div class="card"><h2>Predictor comparison</h2><p class="note" id="pred-note"></p><div class="chartbox small"><canvas id="chart-pred"></canvas></div></div>
+    <div class="card"><h2>Boundary refinement (mean IoU)</h2><div class="chartbox small"><canvas id="chart-trim"></canvas></div></div>
+  </section>
+
+  <section class="card"><h2>Channel viewer</h2>
+    <div class="controls">
+      <label>Channel <select id="chan-select"></select></label>
+      <label>Seed <select id="seed-select"></select></label>
+      <span id="chan-badge" class="badge"></span>
+    </div>
+    <p class="note" id="chan-note"></p>
+    <div class="legend" id="legend"></div>
+    <div class="chartbox tall"><canvas id="chart-channel"></canvas></div>
+    <h3>Detector scores on this channel</h3>
+    <p class="note">Each score is normalised to 0&ndash;1 on this channel. The fused score is what the thresholding sees (after mapping back to the predictor&rsquo;s error units).</p>
+    <div class="chartbox"><canvas id="chart-scores"></canvas></div>
+    <div class="grid2 tight"><div id="chan-summary"></div></div>
+    <div class="scroll"><table id="chan-table"></table></div>
+  </section>
+
+  <section class="card limits"><h2>Limitations and honest notes</h2><ul id="limits"></ul></section>
+</main>
+<script src="vendor/chart.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

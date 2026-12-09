@@ -1,0 +1,6 @@
+archive/
+legacy_dashboard_v2/
+tests/
+nasa_original/
+telemanom_repro/
+*.pdf
